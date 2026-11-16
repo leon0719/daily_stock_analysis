@@ -383,3 +383,9 @@ def lookup_static_stock_name(
         if is_meaningful_stock_name(name, raw) and is_meaningful_stock_name(name, key):
             return str(name).strip()
     return None
+
+
+# 本地修改：台股中文名稱（由 taiwan-stock-bot 的 watchlist 產生）
+import json as _json
+from pathlib import Path as _Path
+STOCK_NAME_MAP.update(_json.loads((_Path(__file__).with_name("tw_names.json")).read_text(encoding="utf-8")))
