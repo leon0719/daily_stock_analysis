@@ -1515,11 +1515,10 @@ def stabilize_decision_with_structure(
         flow_bias, flow_reason = _capital_flow_bias_with_status(fundamental_context)
         if flow_bias == "unavailable":
             if isinstance(fundamental_context, dict) and "capital_flow" in fundamental_context:
-                # Other markets can also use not_supported when a data source is absent.
-                us_flow_unsupported = flow_reason == "not_supported" and (
-                    fundamental_context.get("market") == "us" or detect_market(result.code) == "us"
-                )
-                if not us_flow_unsupported and (decision_type == "buy" or advice_decision_type == "buy"):
+                # Markets with no capital-flow source at all (e.g. TW/US) would
+                # otherwise never produce a buy; only downgrade when data is missing.
+                flow_unsupported = flow_reason == "not_supported"
+                if not flow_unsupported and (decision_type == "buy" or advice_decision_type == "buy"):
                     _downgrade_buy_without_capital_flow(
                         result,
                         language,
@@ -1536,7 +1535,7 @@ def stabilize_decision_with_structure(
                         support=support,
                         resistance=resistance,
                         flow_status=flow_reason,
-                        record_reason=not us_flow_unsupported,
+                        record_reason=not flow_unsupported,
                     )
             return
 

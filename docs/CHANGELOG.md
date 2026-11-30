@@ -101,6 +101,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [修复] 持仓页浮动盈亏与收益率改用 A 股习惯的红涨绿跌配色，新增 `text-price-up` / `text-price-down` 工具类并复用 `--home-price-up` / `--home-price-down` 变量，收益为 0 时保持中性色，与个股页保持一致。
 - [修复] 为 MiniMax-M3.1-Flash 推理模型在部署层自动合并默认 `reasoning_effort=low`（保留 YAML deployment 原有 `extra_body` 路由/隐私参数及用户显式推理设置），避免隐藏推理耗尽 `max_tokens` 后返回 HTTP 200 但内容为空。
 - [修复] Web 系统设置的 `DSA_TIMEOUT_PARTIAL_NOTIFY` 缺少中文说明、回退显示英文默认说明，且帮助详情复用了定时任务说明；现与 `DSA_RUNTIME_SCHEDULER_TIMEOUT_SECONDS` 使用各自的中英文帮助详情，`settings.system.schedule` 继续供 `SCHEDULE_*` 字段使用，配置行为不变。
+- [修复] 资金流数据源本身不支持的市场（台股、美股等）不再把 LLM 的买入结论一律降级为“持有观察”；仅在应有资金流但数据缺失时降级。
 - [新功能] 新增 `REPORT_BUY_ONLY`（默认关闭）：开启后汇总推送只包含买进/加仓建议的个股，观望、减仓、卖出均不推送；无买进时仅推送一行“今日无买进讯号”。本地报告仍保留全部个股。
 
 - [修复] Tushare 日线接口权限拒绝不再累计整源故障，避免 ETF 与 A 股接口互相误伤；保留网络故障计数和半开探测恢复行为。

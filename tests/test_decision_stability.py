@@ -59,6 +59,10 @@ def _unsupported_fund_flow() -> dict:
     return {"capital_flow": {"status": "not_supported", "data": {}}}
 
 
+def _missing_fund_flow() -> dict:
+    return {"capital_flow": {"status": "ok", "data": {}}}
+
+
 def _unsupported_fund_flow_caps() -> dict:
     return {"capital_flow": {"status": "NOT_SUPPORTED", "data": {"stock_flow": {"main_net_inflow": 0}}}}
 
@@ -149,12 +153,12 @@ def test_downgrades_buy_when_capital_flow_is_unavailable() -> None:
     stabilize_decision_with_structure(
         buy_result,
         SimpleNamespace(support_levels=[30.0], resistance_levels=[34.0]),
-        _unsupported_fund_flow(),
+        _missing_fund_flow(),
     )
     stabilize_decision_with_structure(
         sell_result,
         SimpleNamespace(support_levels=[30.0], resistance_levels=[34.0]),
-        _unsupported_fund_flow(),
+        _missing_fund_flow(),
     )
 
     assert buy_result.decision_type == "hold"
@@ -261,7 +265,7 @@ def test_downgrades_buy_when_capital_flow_values_are_na() -> None:
     assert "资金流数据缺失" in result.dashboard["decision_stability"]["capital_flow_status"]
 
 
-def test_downgrades_buy_advice_when_decision_type_is_hold_and_capital_flow_unavailable() -> None:
+def test_keeps_buy_advice_when_capital_flow_not_supported() -> None:
     result = _result(
         decision_type="hold",
         operation_advice="建议买入",
@@ -275,14 +279,13 @@ def test_downgrades_buy_advice_when_decision_type_is_hold_and_capital_flow_unava
         _unsupported_fund_flow(),
     )
 
-    assert result.decision_type == "hold"
-    assert result.operation_advice == "持有观察"
-    assert result.sentiment_score <= 59
-    assert result.dashboard["decision_stability"]["applied"] is True
-    assert "买入结论缺少资金面确认" in result.dashboard["decision_stability"]["reason"]
+    # Market has no capital-flow source: keep the buy call, only record status.
+    assert result.operation_advice == "建议买入"
+    assert result.sentiment_score == 68
+    assert result.dashboard["decision_stability"]["applied"] is False
 
 
-def test_downgrades_buy_when_capital_flow_status_is_unavailable_case_insensitive() -> None:
+def test_keeps_buy_when_capital_flow_not_supported_case_insensitive() -> None:
     buy_result = _result(
         decision_type="buy",
         operation_advice="买入",
@@ -296,9 +299,9 @@ def test_downgrades_buy_when_capital_flow_status_is_unavailable_case_insensitive
         _unsupported_fund_flow_caps(),
     )
 
-    assert buy_result.decision_type == "hold"
-    assert buy_result.operation_advice == "持有观察"
-    assert buy_result.dashboard["decision_stability"]["applied"] is True
+    assert buy_result.decision_type == "buy"
+    assert buy_result.operation_advice == "买入"
+    assert buy_result.dashboard["decision_stability"]["applied"] is False
     assert "暂不支持" in str(buy_result.dashboard["decision_stability"]["capital_flow_status"])
 
 
